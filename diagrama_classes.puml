@@ -1,0 +1,210 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "model" {
+
+abstract class Pessoa {
+  - Long id
+  - String nome
+  - String cpf
+  - LocalDate dataNascimento
+  - String telefone
+  - String email
+  + getNome(): String
+  + setNome(nome: String): void
+}
+
+abstract class Usuario {
+  - String login
+  - String senha
+  - boolean ativo
+  + autenticar(login: String, senha: String): boolean
+  + alterarSenha(novaSenha: String): void
+  + executarFuncaoPrincipal(): void
+}
+
+class Secretario {
+  + cadastrarMembro(membro: Membro): void
+  + gerarDocumento(documento: Documento): void
+  + executarFuncaoPrincipal(): void
+}
+
+class Formador {
+  + registrarPresenca(presenca: Presenca): void
+  + acompanharFormacao(membro: Membro): void
+  + executarFuncaoPrincipal(): void
+}
+
+class Tesoureiro {
+  + registrarMovimentacao(mov: MovimentacaoFinanceira): void
+  + gerarRelatorioFinanceiro(): Relatorio
+  + executarFuncaoPrincipal(): void
+}
+
+class Presidente {
+  + consultarRelatorios(): void
+  + autorizarSolicitacao(solicitacao: Solicitacao): void
+  + executarFuncaoPrincipal(): void
+}
+
+class Conselheiro {
+  + avaliarSolicitacao(solicitacao: Solicitacao): Aprovacao
+  + registrarParecer(parecer: String): void
+  + executarFuncaoPrincipal(): void
+}
+
+class Membro {
+  - LocalDate dataIngresso
+  - StatusMembro status
+  - Double frequencia
+  + solicitarMudancaEtapa(): Solicitacao
+  + consultarHistorico(): List<HistoricoFormacao>
+}
+
+class Grupo {
+  - Long id
+  - String nome
+  - StatusGrupo status
+  + adicionarMembro(membro: Membro): void
+  + removerMembro(membro: Membro): void
+}
+
+class EtapaFormacao {
+  - Long id
+  - String nome
+  - String descricao
+  - Integer ordem
+}
+
+class HistoricoFormacao {
+  - Long id
+  - LocalDate dataInicio
+  - LocalDate dataFim
+  - StatusFormacao status
+}
+
+class Reuniao {
+  - Long id
+  - LocalDateTime dataHora
+  - TipoReuniao tipo
+  - String descricao
+  + adicionarPresenca(presenca: Presenca): void
+}
+
+class Presenca {
+  - Long id
+  - StatusPresenca status
+  - LocalDateTime dataRegistro
+}
+
+class Justificativa {
+  - Long id
+  - String motivo
+  - LocalDate dataJustificativa
+}
+
+abstract class MovimentacaoFinanceira {
+  - Long id
+  - BigDecimal valor
+  - LocalDate data
+  - String descricao
+  + calcularImpactoSaldo(): BigDecimal
+}
+
+class EntradaFinanceira {
+  - String origem
+  + calcularImpactoSaldo(): BigDecimal
+}
+
+class SaidaFinanceira {
+  - String destino
+  + calcularImpactoSaldo(): BigDecimal
+}
+
+abstract class Documento {
+  - Long id
+  - String nomeArquivo
+  - LocalDate dataEmissao
+  - String caminhoArquivo
+  + gerarDocumento(): void
+}
+
+class Ata
+class Relatorio
+class Comprovante
+class FichaMembro
+
+class Solicitacao {
+  - Long id
+  - TipoSolicitacao tipo
+  - LocalDate dataSolicitacao
+  - StatusSolicitacao status
+  - String motivo
+  + aprovar(): void
+  + reprovar(): void
+}
+
+class Aprovacao {
+  - Long id
+  - String parecer
+  - LocalDate dataAprovacao
+  - StatusAprovacao status
+}
+
+interface Autenticavel {
+  + autenticar(login: String, senha: String): boolean
+}
+
+interface RelatorioGeravel {
+  + gerarRelatorio(): Relatorio
+}
+
+interface Aprovavel {
+  + aprovar(): void
+  + reprovar(): void
+}
+
+Pessoa <|-- Membro
+Pessoa <|-- Usuario
+
+Usuario <|-- Secretario
+Usuario <|-- Formador
+Usuario <|-- Tesoureiro
+Usuario <|-- Presidente
+Usuario <|-- Conselheiro
+
+Autenticavel <|.. Usuario
+RelatorioGeravel <|.. Secretario
+RelatorioGeravel <|.. Tesoureiro
+Aprovavel <|.. Solicitacao
+
+Grupo o-- "0..*" Membro : agrega
+Grupo "1" -- "0..*" Reuniao : realiza
+Grupo "1" -- "1..*" Formador : possui
+
+Membro *-- "0..*" HistoricoFormacao : compõe
+HistoricoFormacao "1" -- "1" EtapaFormacao
+
+Reuniao *-- "0..*" Presenca : compõe
+Presenca "1" -- "1" Membro
+Presenca "0..1" -- "1" Justificativa
+
+MovimentacaoFinanceira <|-- EntradaFinanceira
+MovimentacaoFinanceira <|-- SaidaFinanceira
+Tesoureiro "1" -- "0..*" MovimentacaoFinanceira : registra
+
+Documento <|-- Ata
+Documento <|-- Relatorio
+Documento <|-- Comprovante
+Documento <|-- FichaMembro
+Secretario "1" -- "0..*" Documento : gera
+
+Membro "1" -- "0..*" Solicitacao : realiza
+Solicitacao "1" -- "0..1" Aprovacao : gera
+Conselheiro "1" -- "0..*" Aprovacao : avalia
+Reuniao "0..1" -- "0..*" Aprovacao : concede
+
+Secretario "1" -- "0..*" Membro : cadastra
+}
+
+@enduml
