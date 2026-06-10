@@ -1,6 +1,5 @@
 @startuml
 skinparam classAttributeIconSize 0
-
 package "model" {
 
 abstract class Pessoa {
@@ -14,43 +13,18 @@ abstract class Pessoa {
   + setNome(nome: String): void
 }
 
-abstract class Usuario {
+class Usuario {
   - String login
   - String senha
   - boolean ativo
   + autenticar(login: String, senha: String): boolean
   + alterarSenha(novaSenha: String): void
-  + executarFuncaoPrincipal(): void
 }
 
-class Secretario {
-  + cadastrarMembro(membro: Membro): void
-  + gerarDocumento(documento: Documento): void
-  + executarFuncaoPrincipal(): void
-}
-
-class Formador {
-  + registrarPresenca(presenca: Presenca): void
-  + acompanharFormacao(membro: Membro): void
-  + executarFuncaoPrincipal(): void
-}
-
-class Tesoureiro {
-  + registrarMovimentacao(mov: MovimentacaoFinanceira): void
-  + gerarRelatorioFinanceiro(): Relatorio
-  + executarFuncaoPrincipal(): void
-}
-
-class Presidente {
-  + consultarRelatorios(): void
-  + autorizarSolicitacao(solicitacao: Solicitacao): void
-  + executarFuncaoPrincipal(): void
-}
-
-class Conselheiro {
-  + avaliarSolicitacao(solicitacao: Solicitacao): Aprovacao
-  + registrarParecer(parecer: String): void
-  + executarFuncaoPrincipal(): void
+class Departamento {
+  - Long id
+  - String nomeDepartamento
+  - StatusDepartamento status
 }
 
 class Membro {
@@ -121,18 +95,21 @@ class SaidaFinanceira {
   + calcularImpactoSaldo(): BigDecimal
 }
 
-abstract class Documento {
+class Documento {
   - Long id
   - String nomeArquivo
   - LocalDate dataEmissao
   - String caminhoArquivo
+  - TipoDocumento tipo
   + gerarDocumento(): void
 }
 
-class Ata
-class Relatorio
-class Comprovante
-class FichaMembro
+enum TipoDocumento {
+  ATA
+  RELATORIO
+  COMPROVANTE
+  FICHA_MEMBRO
+}
 
 class Solicitacao {
   - Long id
@@ -155,32 +132,29 @@ interface Autenticavel {
   + autenticar(login: String, senha: String): boolean
 }
 
-interface RelatorioGeravel {
-  + gerarRelatorio(): Relatorio
-}
-
 interface Aprovavel {
   + aprovar(): void
   + reprovar(): void
 }
 
+' ===== Heranças =====
 Pessoa <|-- Membro
 Pessoa <|-- Usuario
+MovimentacaoFinanceira <|-- EntradaFinanceira
+MovimentacaoFinanceira <|-- SaidaFinanceira
 
-Usuario <|-- Secretario
-Usuario <|-- Formador
-Usuario <|-- Tesoureiro
-Usuario <|-- Presidente
-Usuario <|-- Conselheiro
-
+' ===== Interfaces / Polimorfismo =====
 Autenticavel <|.. Usuario
-RelatorioGeravel <|.. Secretario
-RelatorioGeravel <|.. Tesoureiro
 Aprovavel <|.. Solicitacao
+
+' ===== Relacionamentos =====
+Usuario "0..*" -- "1" Departamento : pertence
+
+Documento "0..*" -- "1" TipoDocumento : possui
 
 Grupo o-- "0..*" Membro : agrega
 Grupo "1" -- "0..*" Reuniao : realiza
-Grupo "1" -- "1..*" Formador : possui
+Grupo "1" -- "1..*" Usuario : possui
 
 Membro *-- "0..*" HistoricoFormacao : compõe
 HistoricoFormacao "1" -- "1" EtapaFormacao
@@ -189,22 +163,14 @@ Reuniao *-- "0..*" Presenca : compõe
 Presenca "1" -- "1" Membro
 Presenca "0..1" -- "1" Justificativa
 
-MovimentacaoFinanceira <|-- EntradaFinanceira
-MovimentacaoFinanceira <|-- SaidaFinanceira
-Tesoureiro "1" -- "0..*" MovimentacaoFinanceira : registra
-
-Documento <|-- Ata
-Documento <|-- Relatorio
-Documento <|-- Comprovante
-Documento <|-- FichaMembro
-Secretario "1" -- "0..*" Documento : gera
+Usuario "1" -- "0..*" MovimentacaoFinanceira : registra
+Usuario "1" -- "0..*" Documento : gera
+Usuario "1" -- "0..*" Membro : cadastra
 
 Membro "1" -- "0..*" Solicitacao : realiza
 Solicitacao "1" -- "0..1" Aprovacao : gera
-Conselheiro "1" -- "0..*" Aprovacao : avalia
+Usuario "1" -- "0..*" Aprovacao : avalia
 Reuniao "0..1" -- "0..*" Aprovacao : concede
 
-Secretario "1" -- "0..*" Membro : cadastra
 }
-
 @enduml
